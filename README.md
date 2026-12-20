@@ -22,7 +22,7 @@ streamlit run app.py
 ```toml
 PUBLIC_BASE_URL = "https://YOUR-APP-NAME.streamlit.app"
 ADMIN_USERNAME = "admin"
-ADMIN_PASSWORD = "choose-a-strong-password"
+ADMIN_PASSWORD = "1234"
 ```
 4. Reboot the app. Open Admin Portal, sign in, and download the entrance QR.
 
