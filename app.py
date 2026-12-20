@@ -192,7 +192,6 @@ def page_display():
             with cols[i%len(cols)]:
                 st.metric(c["name"],f"#{c['token']}",c["service"])
     else: st.success("No customers waiting. You're all caught up!")
-
 def page_admin():
     if not st.session_state.get("admin_ok"):
         st.markdown('<div class="eyebrow">CONTROL CENTER</div><h2>Admin sign in</h2>',unsafe_allow_html=True)
@@ -219,18 +218,48 @@ def page_admin():
     if serving:
         st.info(f"Now serving: #{serving['token']} — {serving['name']} ({serving['service']})")
         if st.button("✓ Complete customer",use_container_width=True):
-            with db() as con: con.execute("UPDATE customers SET status='Completed' WHERE id=?",(serving["id"],))
-            st.success("Customer completed."); st.rerun()
+            # Commit the database update before rerunning the Streamlit page.
+            with db() as con:
+                con.execute(
+                    "UPDATE customers SET status='Completed' WHERE id=?",
+                    (serving["id"],)
+                )
+            st.success("Customer completed.")
+            st.rerun()
     else: st.info("No customer is being served right now.")
     if st.button("Call next token →",use_container_width=True):
+        message = ""
+        called = False
+
+        # Use the same configured database as registration and the dashboard.
+        # Exit the 'with' block first so SQLite commits before st.rerun().
         with db() as con:
-            current=con.execute("SELECT id FROM customers WHERE status='Serving' LIMIT 1").fetchone()
-            nxt=con.execute("SELECT id FROM customers WHERE status='Waiting' ORDER BY id LIMIT 1").fetchone()
-            if current: st.warning("Complete the current customer first.")
-            elif nxt:
-                con.execute("UPDATE customers SET status='Serving' WHERE id=?",(nxt["id"],))
-                st.success("Next token called."); st.rerun()
-            else: st.warning("No customers are waiting.")
+            current = con.execute(
+                "SELECT id FROM customers WHERE status='Serving' LIMIT 1"
+            ).fetchone()
+
+            if current:
+                message = "Complete the current customer first."
+            else:
+                nxt = con.execute(
+                    "SELECT id FROM customers WHERE status='Waiting' ORDER BY id LIMIT 1"
+                ).fetchone()
+
+                if nxt:
+                    con.execute(
+                        "UPDATE customers SET status='Serving' WHERE id=?",
+                        (nxt["id"],)
+                    )
+                    message = "Next token called successfully."
+                    called = True
+                else:
+                    message = "No customers are waiting."
+
+        if called:
+            st.success(message)
+            st.rerun()
+        else:
+            st.warning(message)
     st.divider()
     st.markdown('<div class="eyebrow">CUSTOMER SELF-SERVICE</div><h3>Entrance QR code</h3>',unsafe_allow_html=True)
     entrance=public_url("customer")
