@@ -126,8 +126,39 @@ def page_home():
         if st.button("Get your token →", use_container_width=True): go("customer")
     with b:
         if st.button("View live queue", use_container_width=True): go("display")
-    if not PUBLIC_BASE_URL:
-        st.info("For phone scanning, set PUBLIC_BASE_URL to your deployed Streamlit app URL in Streamlit secrets.")
+
+    # Entrance QR is also displayed on the home page for easy customer access.
+    st.divider()
+    st.markdown(
+        '<div class="eyebrow">QUICK CUSTOMER ACCESS</div>'
+        '<h2>Scan to get your token</h2>'
+        '<p class="muted">Scan this QR code with your phone camera to open customer registration.</p>',
+        unsafe_allow_html=True
+    )
+    entrance_url = public_url("customer")
+    if entrance_url:
+        qr_col, info_col = st.columns([1, 2], vertical_alignment="center")
+        with qr_col:
+            st.image(
+                qr_bytes(entrance_url),
+                width=240,
+                caption="QueueFlow customer registration"
+            )
+        with info_col:
+            st.write("Open the registration page directly or scan the QR code.")
+            st.code(entrance_url)
+            st.download_button(
+                "Download entrance QR code",
+                data=qr_bytes(entrance_url),
+                file_name="QueueFlow-Home-Entrance-QR.png",
+                mime="image/png",
+                use_container_width=True
+            )
+    else:
+        st.info(
+            "To display the entrance QR code, set PUBLIC_BASE_URL to your "
+            "deployed Streamlit app URL in Streamlit Cloud → Manage app → Settings → Secrets."
+        )
 
 def page_customer():
     st.markdown('<div class="panel"><div class="eyebrow">CUSTOMER REGISTRATION</div><h2>Get your queue token</h2><p class="muted">Enter your details below. Your token will be generated instantly.</p></div>', unsafe_allow_html=True)
