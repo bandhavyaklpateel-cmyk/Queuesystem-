@@ -14,7 +14,7 @@ def setting(name, default=""):
     except Exception:
         return os.environ.get(name, default)
 
-PUBLIC_BASE_URL = setting("PUBLIC_BASE_URL", "").rstrip("/")
+PUBLIC_BASE_URL = setting("PUBLIC_BASE_URL", "https://2kzmz5j4euq7nmixwgd7h2.streamlit.app").rstrip("/")
 ADMIN_USERNAME = setting("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = setting("ADMIN_PASSWORD", "1234")
 
